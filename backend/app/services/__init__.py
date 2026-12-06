@@ -22,6 +22,9 @@ from app.services.temp_monitor import TempMonitorService
 from app.services.microfilm import MicrofilmService
 from app.services.bind_repair import BindRepairService
 from app.services.emergency import EmergencyService
+from app.services.transfer_env import TransferEnvService
+
+_transfer_env_svc = TransferEnvService()
 
 SERVICES: dict[str, BaseModuleService] = {
     "book": BookService(),
@@ -44,6 +47,15 @@ SERVICES: dict[str, BaseModuleService] = {
     "microfilm": MicrofilmService(),
     "bind_repair": BindRepairService(),
     "emergency": EmergencyService(),
+    # 移库环境核验：主模块键 transfer_env；下列别名指向同一聚合服务，
+    # 便于按“移库核验/搬迁核验”等不同命名约定通过统一资源路由访问。
+    "transfer_env": _transfer_env_svc,
+    "transfer": _transfer_env_svc,
+    "transfer_verify": _transfer_env_svc,
+    "move_verify": _transfer_env_svc,
+    "transfer_check": _transfer_env_svc,
+    "move_check": _transfer_env_svc,
+    "env_verify": _transfer_env_svc,
 }
 
 

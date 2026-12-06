@@ -29,3 +29,5 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+    # 工作流动作（如移库交接登记位置/责任人）可携带结构化字段。
+    values: dict[str, Any] = Field(default_factory=dict)

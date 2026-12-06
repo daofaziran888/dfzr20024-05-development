@@ -66,6 +66,22 @@ class Store:
     def find(self, module, entry_id):
         return next((row for row in self.rows(module) if row["id"] == entry_id), None)
 
+    def save_rows(self, module: str, rows: list[dict]) -> None:
+        """在当前 ``edit`` 事务内写入另一个模块的 JSON 记录（同一连接、同一事务）。
+
+        领域服务在一个移库事务里同时追加 temp_monitor 复测记录时使用，
+        避免嵌套 ``edit`` 开启第二条写连接导致 SQLite 写锁等待。
+        """
+        token = self.active.get()
+        if token is None:
+            with self.edit(module):
+                return
+        db, _current, _records = token
+        db.execute(
+            "UPDATE modules SET records=? WHERE name=?",
+            (json.dumps(rows, ensure_ascii=False), module),
+        )
+
     def overview(self):
         with closing(self.connect()) as db:
             modules = []
